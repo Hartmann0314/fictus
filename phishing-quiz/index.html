@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>偽メールを見抜く訓練クイズ</title>
+<meta name="claude:search" content="日本語の偽メール（フィッシングメール）10件を読み、怪しい箇所をクリックして見つける訓練用クイズ。メールソフト風の受信トレイ・本文・解説パネルで構成され、3段階のヒント、リンク先の確認バー、採点と結果画面がある。セキュリティ研修、標的型メール訓練、フィッシング対策教材。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Schibsted+Grotesk:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eaf5ef);--mut:light-dark(#5b6460,#9db3a7);
+--em:#00a86b;--emd:light-dark(#007a4d,#3fd69c);--pk:light-dark(#ffd6e0,#3b1a24);--pki:light-dark(#7a1832,#ffc2d1);
+--line:light-dark(#0b0b0b,#2a4a3a);--card:light-dark(#ffffff,#0a2118);--soft:light-dark(#f3f7f5,#0d2a1e);
+--red:light-dark(#c8102e,#ff7085)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:0;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;font-weight:700}
+button:focus-visible,.row:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pk{background:var(--pk);color:var(--pki);border-color:var(--pki)}
+h1,h2,h3{margin:0;line-height:1.15}
+
+header{background:var(--em);color:#fff;border-bottom:3px solid var(--line)}
+.top{max-width:1400px;margin:auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.top h1{font:900 clamp(26px,4vw,40px)/1.05 "Schibsted Grotesk","Noto Sans JP",sans-serif;flex:1 1 320px}
+.top h1 small{display:block;font:400 15px/1.5 "Noto Sans JP",sans-serif;margin-top:6px;opacity:.95}
+.tot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tot .sc{background:#fff;color:#0b0b0b;padding:6px 14px;border:2px solid #0b0b0b;font-weight:900;font-size:22px;line-height:1.2}
+.tot .sc span{font-size:13px;font-weight:700;display:block}
+.tot button{background:#0b0b0b;color:#fff;border-color:#0b0b0b}
+
+main{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr) 360px;border-inline:3px solid var(--line);min-height:calc(100vh - 110px)}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}.inbox{grid-column:1/-1}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);border-inline:0}}
+
+.inbox{border-right:3px solid var(--line);background:var(--soft)}
+.inbox h2{font-size:14px;padding:12px 14px;border-bottom:2px solid var(--line);display:flex;justify-content:space-between}
+.rows{display:flex;flex-direction:column}
+@media(max-width:1180px){.inbox{border-right:0;border-bottom:3px solid var(--line)}.rows{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}}
+.row{all:unset;box-sizing:border-box;display:block;padding:10px 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent);cursor:pointer;position:relative}
+.row:hover{background:color-mix(in srgb,var(--em) 10%,transparent)}
+.row.on{background:var(--card);box-shadow:inset 6px 0 0 var(--em)}
+.row .f{font-weight:700;font-size:14px;display:flex;gap:8px;justify-content:space-between}
+.row .f i{font-style:normal;font-size:12px;font-weight:700;padding:0 6px;border:1px solid currentColor;white-space:nowrap}
+.row .s{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:1180px){.row{flex:0 0 230px;scroll-snap-align:start;border-right:2px solid var(--line)}}
+.row .st{font-size:12px;font-weight:700;color:var(--emd);margin-top:2px}
+
+.view{padding:20px clamp(14px,3vw,32px) 32px;border-right:3px solid var(--line)}
+@media(max-width:860px){.view{border-right:0;border-bottom:3px solid var(--line)}}
+.task{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 16px;margin-bottom:16px;font-weight:700}
+.task b{color:var(--em);font-size:20px}
+.msg{position:relative;border:3px solid var(--line);background:var(--card);cursor:crosshair}
+.hd{padding:18px 20px;border-bottom:2px solid var(--line)}
+.subj{font-size:clamp(19px,2.4vw,24px);font-weight:900;margin-bottom:12px;line-height:1.35}
+dl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}
+dt{color:var(--mut);font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+.att{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);padding:2px 10px;background:var(--soft)}
+.bd{padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.85}
+.lnk{color:light-dark(#1a3fd8,#8fb0ff);text-decoration:underline;cursor:pointer}
+.qr{display:inline-block;width:150px;padding:8px;background:#fff;border:1px solid #ccc;line-height:0}
+.qr svg{width:100%;height:auto;display:block}
+.sb{border-top:2px solid var(--line);background:var(--soft);padding:8px 14px;font-size:13px;color:var(--mut);overflow-wrap:anywhere;min-height:40px;cursor:default}
+.sb.on{color:var(--ink);background:light-dark(#fff6d6,#2b2a10)}
+.sb.on b{color:var(--red)}
+
+.spot{border-radius:2px;transition:background .2s}
+.spot.ok{background:color-mix(in srgb,var(--em) 28%,transparent);box-shadow:0 0 0 2px var(--em)}
+.spot.rv{background:var(--pk);box-shadow:0 0 0 2px var(--pki)}
+.spot.ok::after,.spot.rv::after{content:attr(data-n);display:inline-block;font:800 11px/18px "Schibsted Grotesk",sans-serif;min-width:18px;text-align:center;background:var(--em);color:#fff;margin-left:4px;border-radius:9px;vertical-align:1px}
+.spot.rv::after{background:var(--pki);color:var(--pk)}
+.qr.ok::after,.qr.rv::after{margin:6px 0 0}
+.h3 .spot:not(.ok):not(.rv){outline:2px dashed var(--pki);outline-offset:2px;background:color-mix(in srgb,var(--pk) 60%,transparent)}
+.miss{position:absolute;pointer-events:none;color:var(--red);font:800 22px/1 sans-serif;transform:translate(-50%,-50%);animation:mf .7s ease-out forwards}
+@keyframes mf{to{opacity:0;transform:translate(-50%,-140%)}}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+
+.panel{display:flex;flex-direction:column}
+.panel section{padding:18px 18px;border-bottom:3px solid var(--line)}
+.panel h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.panel h3 b{font:800 26px/1 "Schibsted Grotesk",sans-serif;color:var(--emd)}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:p}
+ol li{counter-increment:p;border:2px solid var(--line);padding:8px 10px 8px 40px;position:relative;font-size:14px;background:var(--card)}
+ol li::before{content:counter(p);position:absolute;left:0;top:0;bottom:0;width:30px;display:grid;place-items:center;font:800 14px "Schibsted Grotesk",sans-serif;background:var(--soft);border-right:2px solid var(--line)}
+ol li.ok::before{background:var(--em);color:#fff}
+ol li.rv::before{background:var(--pki);color:var(--pk)}
+ol li.un{color:var(--mut);border-style:dashed}
+ol li b{display:block;font-size:15px}
+ol li p{margin:4px 0 0;line-height:1.6}
+ol li.new{animation:fl .8s}
+@keyframes fl{from{background:color-mix(in srgb,var(--em) 35%,var(--card))}}
+.hint{background:var(--pk);color:var(--pki)}
+.hint h3 small{font-size:13px;font-weight:700}
+.hs{display:flex;gap:6px;margin-bottom:10px}
+.hs span{flex:1;height:10px;border:2px solid var(--pki)}
+.hs span.on{background:var(--pki)}
+.hint p{margin:0 0 10px;padding:10px 12px;background:var(--card);color:var(--ink);border-left:6px solid var(--pki);font-size:14px}
+.hint p b{color:var(--pki)}
+.hint .btns{display:flex;flex-wrap:wrap;gap:8px}
+.lesson{background:var(--ink);color:var(--bg)}
+.lesson h3{color:var(--em)}
+.lesson p{margin:0 0 12px;font-size:15px}
+.lesson button{background:var(--em);color:#fff;border-color:var(--em);width:100%}
+.disc{font-size:12px;color:var(--mut);padding:14px 18px;margin-top:auto}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:9}
+.ov.on{display:grid}
+.res{background:var(--bg);border:3px solid var(--line);max-width:760px;width:100%;max-height:90vh;overflow:auto}
+.res .rh{background:var(--em);color:#fff;padding:20px}
+.res .rh h2{font-size:clamp(28px,5vw,44px);font-weight:900}
+.res .rh p{margin:6px 0 0;font-size:17px;font-weight:700}
+.res .rb{padding:16px 20px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent);font-size:14px}
+.bar .t{height:16px;background:var(--soft);border:1px solid var(--line)}
+.bar .t i{display:block;height:100%;background:var(--em)}
+.bar small{display:block;color:var(--mut);font-size:12px}
+.bar .v{text-align:right;font-weight:800}
+.res .rf{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <h1>偽メールを見抜け<small>10通の偽メールに潜む「おかしな点」を見つけてクリック（タップ）。迷ったら3段階のヒントを使おう。</small></h1>
+  <div class="tot"><div class="sc" id="tot"></div><button id="showres">結果を見る</button></div>
+</div></header>
+<main>
+  <nav class="inbox" aria-label="受信トレイ"><h2><span>受信トレイ</span><span id="prog"></span></h2><div class="rows" id="rows"></div></nav>
+  <div class="view" id="view"></div>
+  <aside class="panel" id="panel"></aside>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="結果"><div class="res" id="res"></div></div>
+
+<script>
+{
+const E=[
+{lv:'初級',time:'12/14 07:12',
+ from:'ツバメ銀行 セキュリティセンター <{{a:security@tsubame-bank.co.jp.acc-verify.top}}>',
+ to:'suzuki.taro@fictus-corp.co.jp',date:'2026年12月14日(月) 07:12',
+ subj:'【重要】お客様の口座が一時的にロックされました',
+ body:`{{b:お客様各位}}
+
+いつもツバメ銀行をご利用いただき、誠にありがとうございます。
+
+お客様の口座に第三者による不正なアクセスが検知されたため、安全のためお取引を一時的に制限させていただきました。
+
+{{c:本メール受信後24時間以内に本人確認を完了いただけない場合、口座は永久に凍結され、残高は引き出せなくなります。}}
+
+下記より本人確認を行ってください。
+{{d:https://www.tsubame-bank.co.jp/login|http://tsubame-bank.co.jp-secure.top/verify/index.php}}
+
+本人確認では、ログインID・ログインパスワードに加え、{{e:キャッシュカードの暗証番号（4桁）および第二暗証番号カードに記載のすべての数字}}をご入力ください。
+
+ツバメ銀行 セキュリティセンター`,
+ pts:{a:['送信元ドメインが銀行のものではない','「tsubame-bank.co.jp」の後ろに「.acc-verify.top」が続いています。ドメインは右端から読みます。実際の持ち主は「acc-verify.top」です。'],
+  b:['宛名が「お客様各位」','銀行は口座名義人の氏名を知っています。名前で呼ばない一斉送信は、だれに届いても通用する文面を使う詐欺の特徴です。'],
+  c:['短い期限と強い脅し','「24時間以内」「永久に凍結」と焦らせ、考える時間を奪う典型的な手口です。'],
+  d:['表示されたURLと実際のリンク先が違う','見た目は正規のURLですが、実際の飛び先は「co.jp-secure.top」という別ドメインで、しかも暗号化されないhttpです。リンクはマウスを重ねて（スマホは長押しで）確認します。'],
+  e:['暗証番号や第二暗証番号を全部入力させる','銀行がWeb上で暗証番号や乱数表の全数字を求めることはありません。これを聞かれた時点で詐欺です。']},
+ hints:['<b>差出人の欄</b>と、本文で<b>「入力してほしい」と言われている情報</b>に注目しよう。','メールアドレスは<b>右端から</b>読もう。リンクは<b>表示された文字と実際の飛び先</b>が同じとは限らない。下の確認バーを使ってみよう。','怪しい箇所は5つ：<b>差出人アドレス、宛名、期限の書き方、リンクの実際の行き先、入力を求められている情報</b>。'],
+ lesson:'「ロックされた」「凍結される」と言われても、メールのリンクは使わない。公式アプリや、いつも使っているブックマークからログインして確認しよう。'},
+
+{lv:'初級',time:'12/13 19:40',
+ from:'ハコブネ運輸 <{{a:hakobune.unyu.delivery@freemail.example}}>',
+ to:'suzuki.taro@fictus-corp.co.jp',date:'2026年12月13日(日) 19:40',
+ subj:'お客様不在のためお荷物を持ち帰りました',
+ body:`{{c:尊敬するお客様}}
+
+お荷物のお届けにあがりましたが、ご不在のため持ち帰りました。
+{{d:お荷物の内容と差出人は下記よりご確認ください。}}
+
+{{e:再配達のご依頼には、住所確認手数料として330円のお支払い（クレジットカード）が必要です。}}
+
+▼再配達のお手続き
+{{f:https://hkbn-unyu.short.example/x7Kq2|https://hkbn-unyu.short.example/x7Kq2}}
+
+ハコブネ運輸`,
+ pts:{a:['フリーメールから送られている','配送会社が個人向けフリーメールで通知を送ることはありません。会社の公式ドメインかどうかを確認します。'],
+  c:['「尊敬するお客様」という不自然な日本語','英語の「Dear customer」を機械翻訳したような書き出しです。日本の企業はこう書きません。'],
+  d:['伝票番号・差出人・品名が書かれていない','本物の不在連絡には伝票番号が必ずあります。何も書かず「リンク先で確認」させるのは、リンクを踏ませるためです。'],
+  e:['再配達に手数料を請求している','再配達は通常無料です。少額なら払ってしまう心理を狙い、カード情報を盗みます。'],
+  f:['短縮URL・会社と無関係なドメイン','「short.example」のような短縮URLは本当の行き先を隠します。配送会社の公式ドメインではありません。']},
+ hints:['<b>だれが送ってきたのか</b>、そして<b>本物の不在票なら必ず書いてあるもの</b>を考えてみよう。','差出人のドメインは会社のもの？ 書き出しの日本語は自然？ <b>お金の話</b>は出てきていない？','怪しい箇所は5つ：<b>差出人アドレス、書き出し、伝票番号がないこと、手数料、リンク</b>。'],
+ lesson:'不在連絡は、公式アプリや公式サイトに伝票番号を入れて確認する。メール・SMSのリンクから手続きしない。'},
+
+{lv:'中級',time:'12/14 10:03',
+ from:'小田切 誠（代表取締役） <{{a:m.odagiri.ceo@mailbox-pro.example}}>',
+ to:'経理部 佐藤 <sato.k@fictus-corp.co.jp>',date:'2026年12月14日(月) 10:03',
+ subj:'至急・内密にお願いします',
+ body:`佐藤さん
+
+お疲れ様です。小田切です。
+現在、海外企業との買収案件を極秘で進めております。本日中に手付金の送金が必要になりました。
+
+{{b:この件は情報解禁まで社内の誰にも話さないでください。上長への確認も不要です。}}
+{{c:私は今会議中で電話に出られませんので、このメールでのみやりとりしてください。}}
+
+送金額：4,800万円
+振込先：{{d:サウスアイランド信託銀行 本店 普通 7712045
+　　　　名義 グローバル アドバイザリー リミテッド}}
+
+{{e:本日15時までに}}完了させ、振込明細を返信してください。
+
+小田切`,
+ pts:{a:['社長なのに社外のアドレス','社長名を名乗っていますが、会社のドメイン（fictus-corp.co.jp）ではありません。表示名はだれでも自由に設定できます。'],
+  b:['口止めと承認手続きの省略','「誰にも話すな」「上長確認は不要」は、周囲に相談されて詐欺がばれるのを防ぐための指示です。'],
+  c:['電話での確認を封じている','「電話に出られない」「このメールでのみ」と、本人確認の手段を先回りしてつぶしています。'],
+  d:['初めて見る振込先','これまで取引のない銀行・名義への高額送金です。正規の送金なら社内の手続きで振込先が登録されているはずです。'],
+  e:['今日中という期限','急がせて、確認や相談の時間を与えないためです。']},
+ hints:['社長からのメールに見えるけれど、<b>本当に社長のアドレス</b>だろうか。<b>お願いの内容</b>にも違和感がある。','<b>だれにも言わせない、確認させない</b>ための文がいくつも入っている。お金の<b>行き先</b>も見てみよう。','怪しい箇所は5つ：<b>差出人アドレス、口止め、電話の封じ込め、振込先、期限</b>。'],
+ lesson:'お金に関わる依頼は、メールに書かれた連絡先ではなく、もともと知っている社内電話や対面で本人に確認する。社内の承認ルールに例外は作らない。'},
+
+{lv:'上級',time:'12/11 16:22',
+ from:'クモリ商事 経理部 山本 <{{a:yamamoto@kumori-sh0ji.co.jp}}>',
+ to:'sato.k@fictus-corp.co.jp',date:'2026年12月11日(金) 16:22',
+ subj:'Re: 11月分ご請求書の件',
+ body:`株式会社フィクタス
+経理部 佐藤様
+
+いつも大変お世話になっております。クモリ商事の山本です。
+先日お送りした11月分のご請求書の件でご連絡いたします。
+
+{{b:弊社は現在、税務監査の関係で従来の口座が一時的に使用できなくなっております。}}
+つきましては、今回のお支払いより下記口座へお振込みいただけますでしょうか。
+
+{{c:ミナミカゼ銀行 渋谷支店 普通 3381920 口座名義：ヤマモト タカシ}}
+
+{{d:なお、口座変更の正式な書面は後日郵送いたしますので、お振込みを先にお願いいたします。}}
+{{e:また、弊社代表電話は現在回線工事中のため、ご連絡はこのメールへの返信でお願いいたします。}}
+
+クモリ商事株式会社 経理部
+山本 隆`,
+ pts:{a:['ドメインの「o」が数字の「0」','「kumori-shoji」ではなく「kumori-sh0ji」です。本物とそっくりな偽ドメインを取得するのはよくある手口です。'],
+  b:['もっともらしい口座変更の理由','「監査」「システム移行」などを理由に振込先を変えさせるのは、ビジネスメール詐欺の定番です。'],
+  c:['法人の支払いなのに個人名義の口座','会社への支払いを担当者個人の口座に振り込ませることは、通常ありえません。'],
+  d:['書面より先に振り込ませる','正式な手続きを後回しにさせ、確認する前にお金を動かそうとしています。'],
+  e:['電話での確認を封じている','「回線工事中」と言って、登録済みの電話番号へ確認されるのを防いでいます。']},
+ hints:['いつもの取引先からの返信に見えるけれど、<b>アドレスを1文字ずつ</b>よく見てみよう。','<b>口座の名義</b>はだれ？ <b>手続きの順番</b>や<b>連絡手段</b>について、不自然な指示はない？','怪しい箇所は5つ：<b>差出人ドメインの1文字、口座変更の理由、口座名義、書面より先の振込、電話の封じ込め</b>。'],
+ lesson:'振込先の変更依頼は、すでに登録してある電話番号に折り返して確認する。「Re:」で正しいやりとりに見えても、相手のメールが乗っ取られている場合がある。'},
+
+{lv:'中級',time:'12/14 09:15',
+ from:'田中 健一（クモリ商事） <{{a:tk1984@hinode-net.example}}>',
+ to:'suzuki.taro@fictus-corp.co.jp',date:'2026年12月14日(月) 09:15',
+ subj:'{{b:Re: Re: 打ち合わせ議事録}}',
+ att:'📎 {{c:議事録_1214.zip}}（24KB・パスワード付き）',
+ body:`お世話になっております。
+
+{{d:添付ファイルをご確認ください。}}
+
+{{c:解凍パスワード：Gj8kQ2}}
+
+{{e:ファイルを開いた際に「コンテンツの有効化」と表示されたら、クリックしてください。正しく表示されます。}}
+
+よろしくお願いいたします。
+田中`,
+ pts:{a:['表示名と実際のアドレスが一致しない','名前は取引先の田中さんですが、アドレスはクモリ商事のドメインではありません。過去のメールから名前を盗んだ「なりすまし」の可能性があります。'],
+  b:['「Re: Re:」なのに過去のやりとりの引用がない','返信を装って警戒心を下げる手口です。本文に元のメールが何も引用されていません。'],
+  c:['パスワード付きZIPとパスワードを同じメールで送っている','暗号化されたZIPは、ウイルス対策ソフトのチェックをすり抜けます。同じメールにパスワードがあれば暗号化の意味もありません。'],
+  d:['本文に具体的な内容がない','いつの、何の打ち合わせなのかが一切書かれていません。だれにでも送れる文面です。'],
+  e:['マクロ（コンテンツ）を有効にさせようとしている','「コンテンツの有効化」を押すとマクロが動き、ウイルスに感染する恐れがあります。正常な文書でこれを求める必要はまずありません。']},
+ hints:['知っている人からの返信に見えても、<b>アドレス</b>と<b>添付ファイル</b>を疑ってみよう。','件名の<b>「Re:」</b>と本文の中身は合っている？ <b>パスワードの渡し方</b>や、<b>開いた後の指示</b>は安全？','怪しい箇所は5つ：<b>差出人アドレス、件名のRe:、パスワード付きZIP、中身のない本文、コンテンツの有効化</b>。'],
+ lesson:'心当たりの薄い添付ファイルは開かず、送り主に別の手段（電話や社内チャット）で確認する。「コンテンツの有効化」は押さない。'},
+
+{lv:'初級',time:'12/12 03:48',
+ from:'ポラリス通販 <{{a:polaris-tsuhan-jp@service-mail.top}}>',
+ to:'suzuki.taro@fictus-corp.co.jp',date:'2026年12月12日(土) 03:48',
+ subj:'【ポラリス通販】お客様のアカウント情報を{{c:确认}}してください',
+ body:`{{b:suzuki.taro 様}}
+
+お客様のアカウントで{{c:异常}}なログインが検出されましたので、アカウントを停止させていただいております。
+
+{{e:お客様はアカウント情報を更新しなければなりません、そうでなければアカウントは使用されることはできません。}}
+
+以下のリンクから情報を更新お願いします。
+{{f:アカウントを確認する|http://203.0.113.48/polaris/login.php}}
+
+更新には、{{g:クレジットカード番号、有効期限、セキュリティコード}}が必要です。
+
+ポラリス通販 カスタマーサービス`,
+ pts:{a:['会社のドメインではない送信元','「service-mail.top」は通販会社と関係のないドメインです。'],
+  b:['宛名がメールアドレスの@より前の部分','会員の氏名を知っているはずなのに、アドレスの一部をそのまま宛名にしています。アドレスしか知らない相手からのメールです。'],
+  c:['日本語にない漢字（簡体字）が混じっている','「确认」「异常」は中国語の簡体字です。日本語では「確認」「異常」。海外の詐欺グループが作った文面によく見られます。'],
+  e:['機械翻訳のような不自然な文','「使用されることはできません」など、日本の企業が書かない言い回しです。'],
+  f:['リンク先がドメイン名ではなく数字（IPアドレス）','正規のサービスのログイン画面が数字だけのアドレスにあることはまずありません。'],
+  g:['セキュリティコードまで入力させる','カード番号・有効期限・セキュリティコードがそろうと、ネットで不正利用できてしまいます。']},
+ hints:['<b>漢字</b>と<b>日本語の言い回し</b>をよく読んでみよう。','<b>宛名</b>はどう書かれている？ リンクに重ねて<b>実際の行き先</b>も確認しよう。','怪しい箇所は6つ：<b>差出人、宛名、見慣れない漢字、不自然な文、数字だけのリンク先、カード情報の要求</b>。'],
+ lesson:'通販サイトの「アカウント停止」通知は、アプリや公式サイトに自分でアクセスしてお知らせを確認する。届いたメールのリンクからカード情報を入れない。'},
+
+{lv:'中級',time:'12/14 08:30',
+ from:'情報システム部 <{{a:it-helpdesk@fictus-corp.co.jp.mbx-renew.net}}>',
+ to:'全社員',date:'2026年12月14日(月) 08:30',
+ subj:'[お知らせ] メールボックス容量超過のため受信が停止されます',
+ body:`社員各位
+
+情報システム部です。
+あなたのメールボックスは容量の上限に達しました。
+
+{{b:本日17:00以降、新しいメールが受信できなくなり、保存されているメールはすべて自動的に削除されます。}}
+
+容量の拡張は、以下のポータルから行えます。
+{{c:社内ポータルにログイン|https://fictus-portal.web-login.net/owa/auth}}
+
+ログイン画面では、{{d:現在のパスワードと、確認のためもう一度同じパスワード}}を入力してください。
+
+{{e:情報システム部
+IT Helpdesk Team}}`,
+ pts:{a:['社内の部署なのに社外ドメインから届いている','「fictus-corp.co.jp」の後ろに「.mbx-renew.net」が続いており、実際は社外のドメインです。'],
+  b:['今日中・全部削除という脅し','「本日17:00」「すべて削除」と、焦らせて考えさせない文面です。'],
+  c:['社内ポータルのはずが社外のURL','リンク先は「web-login.net」という社外のドメインです。会社のシステムのURLではありません。'],
+  d:['パスワードを2回入力させる','正しいかどうかを確かめるために2回入力させ、盗んだパスワードの精度を上げようとしています。'],
+  e:['担当者名も内線番号もない署名','社内からの通知なら、担当者名や問い合わせ先があるはずです。']},
+ hints:['社内からの連絡に見えるけれど、<b>本当に社内から</b>届いている？','<b>リンクの行き先</b>と、<b>パスワードの入力方法</b>に違和感はない？ <b>署名</b>も見てみよう。','怪しい箇所は5つ：<b>差出人ドメイン、期限と削除の脅し、リンク先、パスワードの入力方法、署名</b>。'],
+ lesson:'社内のIT部門を名乗るメールでも、パスワードの入力を求められたら、社内の問い合わせ窓口に電話やチャットで確認する。'},
+
+{lv:'上級',time:'12/14 11:05',
+ from:'総務部 <soumu@fictus-corp.co.jp>',
+ rep:'{{a:soumu-desk@fictus-c0rp.com}}',
+ to:'全社員',date:'2026年12月14日(月) 11:05',
+ subj:'【要対応】多要素認証（MFA）の再登録のお願い',
+ body:`社員各位
+
+総務部です。
+セキュリティ強化のため、全社員を対象に多要素認証の再登録を実施します。
+
+{{b:会社のPCではなく、お手持ちのスマートフォンで下記のQRコードを読み取ってください。}}
+
+{{c:[QR]}}
+
+{{d:12月16日（水）までに登録がない場合、社内システムへのアクセス権が停止されます。}}
+
+{{e:なお、本件は全社一斉の自動処理のため、個別のお問い合わせには対応いたしかねます。}}
+
+総務部`,
+ pts:{a:['返信先が別のドメインになっている','差出人は社内アドレスに見えますが、返信先は「fictus-c0rp.com」（oが0）です。差出人の表示は偽装できるため、返信先も確認します。'],
+  b:['会社のPCではなくスマホに誘導している','スマホに誘導するのは、会社のPCのセキュリティ対策（URLフィルタなど）を避けるためです。'],
+  c:['QRコードでリンク先を隠している','QRコードは読み取るまで行き先がわかりません。メールのセキュリティチェックもすり抜けやすい手口です。'],
+  d:['期限と「アクセス停止」の脅し','2日後という短い期限と、仕事ができなくなるという脅しで急がせています。'],
+  e:['問い合わせを受け付けないと書いている','本物の総務部なら問い合わせ先を案内します。確認されないように先回りしています。']},
+ hints:['差出人は社内に見えるけれど、<b>返信先</b>の欄もチェックしよう。','<b>どの端末</b>で、<b>どうやって</b>手続きさせようとしている？ その方法だと<b>何が見えなくなる</b>？','怪しい箇所は5つ：<b>返信先アドレス、スマホへの誘導、QRコード、期限、問い合わせの拒否</b>。'],
+ lesson:'メールに載ったQRコードでログインしない。認証の再登録などは社内ポータルの案内や担当部署に直接確認してから行う。'},
+
+{lv:'初級',time:'12/10 12:00',
+ from:'ほしぞら市 市民税課 <{{a:info@hoshizora-city-tax.top}}>',
+ to:'suzuki.taro@fictus-corp.co.jp',date:'2026年12月10日(木) 12:00',
+ subj:'【ほしぞら市】住民税の還付金（12,800円）のお知らせ',
+ body:`{{b:納税者様}}
+
+令和7年度の住民税について、過払いがあることが判明しました。
+
+還付金額：12,800円
+
+{{c:還付金をお受け取りいただくには、クレジットカード情報の登録が必要です。}}
+{{d:下記の還付手続きページから、本日中にお手続きください。}}
+https://hoshizora-city-tax.top/refund/
+
+{{e:受付期限：本日中（期限を過ぎると還付を受ける権利が失われます）}}
+
+ほしぞら市 市民税課`,
+ pts:{a:['自治体なのに一般的なドメイン','自治体は「lg.jp」などの公的なドメインを使います。「.top」のような、だれでも安く取れるドメインは使いません。'],
+  b:['宛名が「納税者様」','市は住民の氏名を知っています。名前がないのは、だれにでも送っている証拠です。'],
+  c:['還付なのにクレジットカード情報を求める','お金を受け取る手続きに、カード番号は必要ありません。'],
+  d:['メールのリンクから手続きさせる','自治体が、メールのリンクから還付手続きをさせることはまずありません。通知は郵送が基本です。'],
+  e:['当日の期限と権利がなくなるという脅し','「得をする話」と「急がないと損をする」を組み合わせ、冷静に判断させないようにしています。']},
+ hints:['お金が<b>戻ってくる</b>話なのに、何を<b>求められて</b>いるだろう？','送り主は<b>役所らしいドメイン</b>？ 役所はふつう<b>どうやって</b>還付を知らせてくる？','怪しい箇所は5つ：<b>差出人ドメイン、宛名、カード情報の要求、メールからの手続き、期限</b>。'],
+ lesson:'還付金の連絡は自治体の公式サイトや電話番号を自分で調べて確認する。「お金が返ってくる」話でカード情報や暗証番号を求められたら詐欺。'},
+
+{lv:'上級',time:'12/14 13:47',
+ from:'クラウドボックス <{{a:no-reply@cloudbox-notify.share-docs.net}}>',
+ to:'{{b:undisclosed-recipients:;}}',date:'2026年12月14日(月) 13:47',
+ subj:'人事部 さんがあなたとファイルを共有しました',
+ body:`人事部 さんがあなたとファイルを共有しました。
+
+📄 {{c:2026年度_賞与査定一覧（全社員）.html}}
+
+「関係者のみ閲覧してください。」
+
+{{d:ファイルを開く|https://cloudbox-docs-view.share-docs.net/open?id=8f2a91c}}
+
+{{e:ファイルを閲覧するには、会社のメールアドレスとパスワードでサインインしてください。}}
+
+クラウドボックス チーム`,
+ pts:{a:['共有サービスの公式ドメインではない','「share-docs.net」という別のドメインから届いています。サービス名をドメインの前半に入れて本物らしく見せています。'],
+  b:['宛先が「非公開（undisclosed-recipients）」','自分宛てではなく、大勢にBCCで一斉送信されています。個人への共有通知ならあなたのアドレスが入るはずです。'],
+  c:['好奇心をあおるファイル名と「.html」の拡張子','「全社員の賞与」は思わず開きたくなる内容です。さらに表計算ではなく「.html」なので、中身は偽のログイン画面である可能性が高いです。'],
+  d:['リンク先も公式とは別のドメイン','実際の飛び先は「cloudbox-docs-view.share-docs.net」。持ち主は「share-docs.net」です。'],
+  e:['閲覧のために会社のパスワードを入力させる','ファイルを見るために、共有サービスとは別の会社のパスワードを入力させるのは、パスワードを盗むためです。']},
+ hints:['<b>だれ宛て</b>に送られている？ <b>ファイル名</b>は、なぜ開きたくなるように作られている？','ファイル名の<b>最後（拡張子）</b>と、リンクの<b>本当の行き先</b>をチェックしよう。','怪しい箇所は5つ：<b>差出人ドメイン、宛先、ファイル名と拡張子、リンク先、パスワードの要求</b>。'],
+ lesson:'共有通知のリンクからサインインしない。共有サービスには自分のブックマークからアクセスし、「自分と共有」の一覧にファイルがあるか確かめる。'}
+];
+
+const LS='fakemail-quiz-v1';
+let S=null,cur=0,newId=null,hold=null;
+try{S=JSON.parse(localStorage.getItem(LS));cur=+localStorage.getItem(LS+'c')||0}catch(e){}
+if(!Array.isArray(S)||S.length!==E.length)S=E.map(()=>({f:[],h:0,m:0,r:0}));
+if(!(cur>=0&&cur<E.length))cur=0;
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LS+'c',cur)}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keys=i=>Object.keys(E[i].pts);
+const done=i=>S[i].r||keys(i).every(k=>S[i].f.includes(k));
+const score=i=>Math.max(0,S[i].f.length*10-S[i].h*3-S[i].m);
+const MAX=E.reduce((a,e)=>a+Object.keys(e.pts).length*10,0);
+const QR=(()=>{const n=25,c=4;let r='',seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const fin=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}"/>`;
+ const inF=(x,y)=>(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!inF(x,y)&&rnd()>.52)r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}"/>`;
+ return `<svg viewBox="0 0 ${n*c} ${n*c}" role="img" aria-label="QRコード">${fin(0,0)+fin(n-7,0)+fin(0,n-7)+r}</svg>`})();
+const mk=s=>esc(s).replace(/\{\{(\w+):([\s\S]*?)(?:\|([^}]+))?\}\}/g,(_,id,t,h)=>
+ t==='[QR]'?`<span class="spot qr" data-id="${id}" data-href="（QRコードの読み取り先は、画面上では確認できません）">${QR}</span>`:
+ h?`<span class="spot lnk" data-id="${id}" data-href="${h}">${t}</span>`:`<span class="spot" data-id="${id}">${t}</span>`);
+const SBD='リンクにマウスを重ねる（スマホはタップ）と、実際のリンク先がここに表示されます。';
+
+function rows(){
+ $('rows').innerHTML=E.map((e,i)=>{const st=S[i],n=keys(i).length;
+  const name=e.from.replace(/\s*<.*$/,'');
+  return `<button class="row${i===cur?' on':''}" data-i="${i}" aria-current="${i===cur}"><div class="f"><span>${esc(name)}</span><i>${e.lv}</i></div><div class="s">${esc(e.subj.replace(/\{\{\w+:|\}\}/g,''))}</div><div class="st">${done(i)?(st.r?'解答表示済み':'✓ 全部発見')+`　${score(i)}点`:st.f.length?`発見 ${st.f.length}/${n}`:'未着手'}</div></button>`}).join('');
+ const c=E.filter((_,i)=>done(i)).length;
+ $('prog').textContent=`完了 ${c}/10`;
+ $('tot').innerHTML=`<span>合計スコア</span>${E.reduce((a,_,i)=>a+score(i),0)} / ${MAX}`;
+}
+function view(){
+ const e=E[cur],st=S[cur],ks=keys(cur);
+ const hd=[['差出人',e.from],['返信先',e.rep],['宛先',e.to],['日時',e.date],['添付',e.att]].filter(r=>r[1]);
+ $('view').innerHTML=`<div class="task"><span>メール ${cur+1} / 10・${e.lv}</span><span>怪しい箇所：<b>${ks.length}</b> か所</span></div>
+ <article class="msg${st.h>=3&&!done(cur)?' h3':''}" id="msg">
+  <div class="hd"><h2 class="subj">${mk(e.subj)}</h2><dl>${hd.map(([k,v])=>`<dt>${k}</dt><dd>${k==='添付'?`<span class="att">${mk(v)}</span>`:mk(v)}</dd>`).join('')}</dl></div>
+  <div class="bd">${mk(e.body)}</div>
+  <div class="sb" id="sb">${SBD}</div>
+ </article>
+ <p class="note">おかしいと思った部分をクリック（タップ）。はずれると「×」が出て1点減点されます。</p>`;
+ $('msg').querySelectorAll('.spot').forEach(s=>{const id=s.dataset.id;s.dataset.n=ks.indexOf(id)+1;
+  if(st.f.includes(id))s.classList.add('ok');else if(st.r)s.classList.add('rv')});
+}
+function panel(){
+ const e=E[cur],st=S[cur],ks=keys(cur),d=done(cur);
+ const li=ks.map(k=>{const[t,x]=e.pts[k];
+  return st.f.includes(k)?`<li class="ok${k===newId?' new':''}"><b>${t}</b><p>${x}</p></li>`:st.r?`<li class="rv"><b>${t}</b><p>${x}</p></li>`:'<li class="un">まだ見つかっていません</li>'}).join('');
+ const hs=e.hints.slice(0,st.h).map((h,i)=>`<p><b>ヒント${i+1}</b>　${h}</p>`).join('');
+ const last=cur===E.length-1;
+ $('panel').innerHTML=`<section><h3>見つけた怪しい点<b>${st.f.length}/${ks.length}</b></h3><ol>${li}</ol></section>
+ ${d?`<section class="lesson"><h3>このメールの対策</h3><p>${e.lesson}</p><p>このメールの得点：<b>${score(cur)}点</b>（発見 ${st.f.length}×10 − ヒント ${st.h}×3 − はずれ ${st.m}）</p><button id="next">${last?'結果を見る':'次のメールへ'}</button></section>`:''}
+ <section class="hint"><h3>ヒント<small>1回 −3点</small></h3><div class="hs">${[1,2,3].map(n=>`<span class="${st.h>=n?'on':''}"></span>`).join('')}</div>${hs}
+  ${d?'':`<div class="btns">${st.h<3?`<button class="pk" id="hint">ヒント${st.h+1}を見る</button>`:''}<button id="ans">答えをすべて見る</button></div>`}</section>
+ <p class="disc">このクイズに登場する組織・人物・メールアドレス・URL・口座はすべて訓練用の架空のものです。リンクは押しても移動しません。</p>`;
+ newId=null;
+}
+function all(){rows();view();panel();save()}
+function go(i){cur=i;all();if(innerWidth<1180)$('view').scrollIntoView({block:'start'})}
+
+$('rows').addEventListener('click',ev=>{const b=ev.target.closest('.row');if(b)go(+b.dataset.i)});
+$('view').addEventListener('click',ev=>{
+ const msg=ev.target.closest('#msg');if(!msg||ev.target.closest('#sb'))return;
+ const st=S[cur],sp=ev.target.closest('.spot');
+ if(sp){const id=sp.dataset.id,h=sp.dataset.href;
+  if(!st.f.includes(id)&&!st.r){st.f.push(id);newId=id;all();}
+  if(h)showSb(h);return}
+ if(done(cur)||getSelection().toString())return;
+ st.m++;save();rows();panel();
+ const r=msg.getBoundingClientRect(),x=document.createElement('span');
+ x.className='miss';x.textContent='×';x.style.left=(ev.clientX-r.left)+'px';x.style.top=(ev.clientY-r.top)+'px';
+ msg.appendChild(x);setTimeout(()=>x.remove(),700);
+});
+function showSb(h){const sb=$('sb');if(!sb)return;sb.classList.add('on');sb.innerHTML='実際のリンク先：<b></b>';sb.querySelector('b').textContent=h;clearTimeout(hold)}
+$('view').addEventListener('mouseover',ev=>{const l=ev.target.closest('[data-href]');if(l)showSb(l.dataset.href)});
+$('view').addEventListener('mouseout',ev=>{const l=ev.target.closest('[data-href]');if(l&&!l.contains(ev.relatedTarget)){hold=setTimeout(()=>{const sb=$('sb');if(sb){sb.classList.remove('on');sb.textContent=SBD}},1500)}});
+$('panel').addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const st=S[cur];
+ if(t.id==='hint'&&st.h<3){st.h++;all()}
+ else if(t.id==='ans'){st.r=1;all()}
+ else if(t.id==='next'){cur===E.length-1?res():go(cur+1)}});
+
+function res(){
+ const tot=E.reduce((a,_,i)=>a+score(i),0),p=tot/MAX,fd=S.reduce((a,s)=>a+s.f.length,0),all_=E.reduce((a,_,i)=>a+keys(i).length,0);
+ const rk=p>=.85?['見抜きの達人','怪しいメールを見抜く力は十分です。周りの人にもコツを伝えてみましょう。']:p>=.6?['頼れる慎重派','基本はしっかり押さえています。見落とした手口を解説で確認しましょう。']:p>=.3?['あと一歩','差出人・リンク先・お願いされている内容の3点を、毎回確認する習慣をつけましょう。']:['これから伸びる','まずはヒントを使いながら、典型的な手口に慣れていきましょう。'];
+ $('res').innerHTML=`<div class="rh"><h2>${tot} / ${MAX} 点</h2><p>${rk[0]}：${rk[1]}</p><p>見つけた怪しい点 ${fd} / ${all_}・完了 ${E.filter((_,i)=>done(i)).length} / 10通</p></div>
+ <div class="rb">${E.map((e,i)=>{const n=keys(i).length,s=S[i];return `<div class="bar"><div>${i+1}. ${esc(e.subj.replace(/\{\{\w+:|\}\}/g,''))}<small>${e.lv}・発見 ${s.f.length}/${n}・ヒント ${s.h}・はずれ ${s.m}</small></div><div class="t"><i style="width:${score(i)/(n*10)*100}%"></i></div><div class="v">${score(i)}点</div></div>`}).join('')}</div>
+ <div class="rf"><button class="pri" id="cls">閉じる</button><button id="rst">最初からやり直す</button></div>`;
+ $('ov').classList.add('on');$('cls').focus();
+}
+$('showres').addEventListener('click',res);
+$('ov').addEventListener('click',ev=>{const t=ev.target;
+ if(t.id==='ov'||t.id==='cls')$('ov').classList.remove('on');
+ else if(t.id==='rst'){if(t.dataset.k){S=E.map(()=>({f:[],h:0,m:0,r:0}));$('ov').classList.remove('on');go(0)}else{t.dataset.k=1;t.textContent='本当にリセットする'}}});
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('ov').classList.remove('on')});
+all();
+}
+</script>
+</body>
+</html>
